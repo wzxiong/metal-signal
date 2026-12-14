@@ -235,8 +235,10 @@ date,timestamp,gold,silver,copper,aluminum,dxy,gsr,copper_gold_ratio,aluminum_co
 
 - 列表来自作者页的 Next.js `__NEXT_DATA__`（`nodeListByAuthor`），取最近 6 篇
 - 每篇文章的正文也在 `nodeByUrlAlias.bodyWithEmbeddedMedia.value` 里
-- 摘要是**摘录式**的：原文首段（他的核心判断）+ 文中 `**小标题**` 提纲 + 提到的关键价位。
-  不做改写、不做推断——CI 里没有大模型密钥，硬"总结"容易把作者观点说成别的意思
+- 有 `DEEPSEEK_API_KEY` 时，用 DeepSeek 生成**中文要点**（3 条 + 倾向：看多/看空/中性），
+  提示词强制"只转述作者观点，不加评价"，每条要点都以"作者认为/作者判断"开头
+- 没有 key 或调用失败时，退回**摘录式**：原文首段 + 文中 `**小标题**` 提纲 + 提到的关键价位
+- 摘要会缓存进 `data/commentary.json`，同一篇文章不会重复调用模型（每次最多 6 次调用）
 - 抓取失败时保留上一次的结果，不影响页面构建
 
 ### 新文章推送到飞书
@@ -257,11 +259,12 @@ date,timestamp,gold,silver,copper,aluminum,dxy,gsr,copper_gold_ratio,aluminum_co
 
 1. 飞书群里「设置 → 群机器人 → 添加机器人 → 自定义机器人」，复制 webhook 地址
 2. 仓库 `Settings → Secrets and variables → Actions → New repository secret`
-   - 必填：`FEISHU_WEBHOOK`
+   - 必填：`FEISHU_WEBHOOK_URL`（与 `quantitative` 等其它任务同名同值）
    - 如果机器人开了「签名校验」，再加 `FEISHU_SECRET`
+   - 可选：`DEEPSEEK_API_KEY`（有它才会生成中文要点）
 3. 不用改代码：下一次定时任务就会带上推送
 
-> 没配 secret 时只更新页面、不发飞书，日志里会写「未配置 FEISHU_WEBHOOK，跳过飞书推送」。
+> 没配 webhook 时只更新页面、不发飞书，日志里会写「未配置 FEISHU_WEBHOOK，跳过飞书推送」。
 > 首次抓取不会把历史文章一次性推一遍（比对为空时视为首次）。
 > 每次最多推 3 篇，避免补抓时刷屏。
 

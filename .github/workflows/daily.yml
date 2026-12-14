@@ -73,9 +73,10 @@ jobs:
       - name: Fetch external commentary
         continue-on-error: true
         env:
-          # 没配这两个 secret 时只更新页面，不发飞书
-          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          # 与其它任务保持同一套命名：FEISHU_WEBHOOK_URL（可选 FEISHU_SECRET）
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
           FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
         run: python -m scripts.commentary
 
       # 即使行情降级也照常构建，让页面显示的"数据已滞后"第一时间可见

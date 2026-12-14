@@ -1,7 +1,7 @@
 {
   "source": "https://www.kitco.com/author/przemyslaw-radomski",
   "author": "Przemyslaw Radomski",
-  "fetched_at": "2026-12-14 15:39",
+  "fetched_at": "2026-12-14 15:43",
   "items": [
     {
       "title": "Gold's rebound now matches 2013's, almost to the percent",
@@ -12,7 +12,16 @@
         "黄金",
         "利率/美联储",
         "历史类比"
-      ]
+      ],
+      "ai": {
+        "bullets": [
+          "作者认为黄金在鹰派美联储后守住，上行最后一段可能仍在前面，但已触及38.2%斐波那契回撤位。",
+          "作者认为本轮反弹在幅度和形态上几乎复刻2013年，修正性上冲的顶部可能已出现或临近。",
+          "作者预计上冲结束后贵金属板块将恢复下跌，矿商跌幅可能快于黄金。"
+        ],
+        "stance": "看空",
+        "model": "deepseek-chat"
+      }
     },
     {
       "title": "What the USD index's invalidated breakout means for gold",
@@ -22,7 +31,16 @@
       "tags": [
         "黄金",
         "美元"
-      ]
+      ],
+      "ai": {
+        "bullets": [
+          "美元指数突破新高失败构成卖出信号，贵金属已随之上涨。",
+          "美元此前四次双顶后金矿股涨幅均超黄金，本次走势类似。",
+          "若金属不再对美元下跌作出反应，则上涨行情结束。"
+        ],
+        "stance": "看多",
+        "model": "deepseek-chat"
+      }
     },
     {
       "title": "Silver buyers in India are back. will they stay?",
@@ -32,7 +50,16 @@
       "tags": [
         "白银",
         "实物需求"
-      ]
+      ],
+      "ai": {
+        "bullets": [
+          "印度10月白银进口较9月近三倍，此前被进口规则压制的需求正在回归，属延迟购买而非消失。",
+          "中国出口下降源于国内需求强劲与商业套利，并非政策收紧，对银价的收紧作用不如表面看那么大。",
+          "作者判断当前银价对利率的反应强于贸易流，对白银整体接近中性、仅因印度略有正面。"
+        ],
+        "stance": "中性",
+        "model": "deepseek-chat"
+      }
     },
     {
       "title": "Silver and copper lead gold lower as the dollar rises",
@@ -43,7 +70,16 @@
         "黄金",
         "白银",
         "铜"
-      ]
+      ],
+      "ai": {
+        "bullets": [
+          "作者认为白银将跌向42-44美元区间，且当前跌势尚未见底。",
+          "作者判断美元指数将升破105，这对白银及贵金属板块构成利空。",
+          "作者认为原油无论反弹还是破位下跌，最终都指向白银走低。"
+        ],
+        "stance": "看空",
+        "model": "deepseek-chat"
+      }
     },
     {
       "title": "Silver is paying for a rate rise that has not happened yet",
@@ -54,7 +90,16 @@
         "黄金",
         "白银",
         "利率/美联储"
-      ]
+      ],
+      "ai": {
+        "bullets": [
+          "白银近期下跌主因是利率预期上升，而非白银短缺结束。",
+          "作者认为利率上升对白银在12月会议前构成利空。",
+          "白银长期供需基本面未变，仍预测连续第六年短缺。"
+        ],
+        "stance": "看空",
+        "model": "deepseek-chat"
+      }
     },
     {
       "title": "Gold's break below the October low mirrors April 2013",
@@ -64,7 +109,16 @@
       "tags": [
         "黄金",
         "历史类比"
-      ]
+      ],
+      "ai": {
+        "bullets": [
+          "作者认为金价跌破10月低点确认了最终反弹已结束，走势类似2013年4月暴跌前的形态。",
+          "作者判断本轮下跌比2013年更快，突破后的小幅反弹只是对破位的验证。",
+          "作者预计金价下一步大概率下跌，目标约3500美元。"
+        ],
+        "stance": "看空",
+        "model": "deepseek-chat"
+      }
     }
   ]
 }

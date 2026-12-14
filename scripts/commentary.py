@@ -54,7 +54,23 @@ MAX_TAGS = 3
 
 # 每次最多推送几篇，避免某天补抓时刷屏
 MAX_PUSH_PER_RUN = 3
+# 每次最多调用几次大模型（新建文章 + 首次补齐历史摘要）
+MAX_SUMMARIZE_PER_RUN = 6
 CORE_CHARS = 150
+
+# DeepSeek（OpenAI 兼容）。没配 key 时自动退回摘录式摘要。
+DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
+SUMMARY_MODEL = "deepseek-chat"
+SUMMARY_MAX_CHARS = 6000
+
+SUMMARY_PROMPT = """下面是一篇贵金属分析文章的正文。请用中文输出 3 条要点，**只转述作者本人的判断**，
+不要加入你自己的评价、推测或投资建议。每条不超过 40 字，以 "- " 开头。
+最后单独一行写 "倾向：看多/看空/中性"，只根据作者观点判断。
+
+标题：{title}
+正文：
+{body}
+"""
 
 
 class CommentaryError(RuntimeError):
@@ -180,6 +196,16 @@ def _html_to_text(raw: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(text)).strip()
 
 
+def _article_text(page: str) -> str:
+    """取文章正文纯文本（给大模型用）。"""
+    node = extract_article_node(page)
+    body_html = str((node.get("bodyWithEmbeddedMedia") or {}).get("value") or "")
+    text = _html_to_text(body_html)
+    if not text:
+        raise CommentaryError("正文为空")
+    return text
+
+
 def digest_article(page: str) -> dict[str, Any]:
     """摘录式摘要：首段论点 + 小标题提纲 + 关键价位。
 
@@ -218,13 +244,76 @@ def digest_article(page: str) -> dict[str, Any]:
     }
 
 
+def summarize_article(
+    title: str,
+    body: str,
+    api_key: str,
+    model: str = SUMMARY_MODEL,
+    caller: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+) -> dict[str, Any] | None:
+    """调用 DeepSeek 生成中文要点。失败返回 None，由调用方退回摘录。"""
+    prompt = SUMMARY_PROMPT.format(title=title, body=body[:SUMMARY_MAX_CHARS])
+    payload = {
+        "model": model,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.3,
+        "max_tokens": 400,
+    }
+
+    if caller is not None:
+        data = caller(payload)
+    else:
+        import requests
+
+        try:
+            resp = requests.post(
+                DEEPSEEK_URL,
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                json=payload,
+                timeout=90,
+            )
+        except Exception as exc:  # noqa: BLE001
+            print(f"  ✗ 摘要请求失败: {exc}")
+            return None
+        if resp.status_code != 200:
+            print(f"  ✗ 摘要接口返回 HTTP {resp.status_code}: {resp.text[:160]}")
+            return None
+        try:
+            data = resp.json()
+        except ValueError:
+            return None
+
+    try:
+        text = data["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError):
+        return None
+
+    bullets, stance = [], ""
+    for raw in str(text).splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        if re.match(r"^[-•*]\s", line):
+            bullets.append(re.sub(r"^[-•*]\s+", "", line)[:60])
+        elif line.startswith("倾向"):
+            stance = re.split(r"[:：]", line, maxsplit=1)[-1].strip()[:10]
+
+    if not bullets:
+        return None
+    return {"bullets": bullets[:3], "stance": stance, "model": model}
+
+
 def build_feishu_card(item: dict[str, Any], digest: dict[str, Any]) -> dict[str, Any]:
     """飞书自定义机器人 interactive 卡片。"""
     tags = " / ".join(item.get("tags") or []) or "贵金属"
-    blocks = [
-        f'**{escape_md(str(item.get("date") or ""))}** · {escape_md(tags)}',
-    ]
-    if digest.get("core"):
+    ai = item.get("ai") or {}
+    blocks = [f'**{escape_md(str(item.get("date") or ""))}** · {escape_md(tags)}']
+
+    if ai.get("bullets"):
+        blocks.extend(f"- {escape_md(b)}" for b in ai["bullets"])
+        if ai.get("stance"):
+            blocks.append(f"\n**倾向**：{escape_md(ai['stance'])}")
+    elif digest.get("core"):
         blocks.append(escape_md(digest["core"]))
 
     elements: list[dict[str, Any]] = [
@@ -257,17 +346,12 @@ def build_feishu_card(item: dict[str, Any], digest: dict[str, Any]) -> dict[str,
             ],
         }
     )
-    elements.append(
-        {
-            "tag": "note",
-            "elements": [
-                {
-                    "tag": "lark_md",
-                    "content": "内容为原文摘录（首段 + 小标题 + 价位），未经改写；不构成投资建议。",
-                }
-            ],
-        }
+    note = (
+        "AI 摘要（DeepSeek）转述作者观点，可能有误，请以原文为准；不构成投资建议。"
+        if ai.get("bullets")
+        else "内容为原文摘录（首段 + 小标题 + 价位），未经改写；不构成投资建议。"
     )
+    elements.append({"tag": "note", "elements": [{"tag": "lark_md", "content": note}]})
 
     return {
         "msg_type": "interactive",
@@ -393,6 +477,31 @@ def run(
 
     fresh = new_items(previous, items)
 
+    # 复用上一次已经生成过的摘要，避免每次都重新调用模型
+    cached = {str(it.get("url") or ""): it.get("ai") for it in (previous or {}).get("items", [])}
+    for item in items:
+        summary = cached.get(item["url"])
+        if summary:
+            item["ai"] = summary
+
+    api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    if api_key:
+        pending = [it for it in items if not it.get("ai")][:MAX_SUMMARIZE_PER_RUN]
+        for item in pending:
+            try:
+                body = _article_text(fetch(item["url"]))
+            except CommentaryError as exc:
+                print(f"  ⚠ {item['title'][:36]}… 正文取不到（{exc}）")
+                continue
+            summary = summarize_article(item["title"], body, api_key)
+            if summary:
+                item["ai"] = summary
+            time.sleep(0.5)
+        if pending:
+            print(f"  🤖 已生成 {sum(1 for it in pending if it.get('ai'))} 条 AI 摘要")
+    elif fresh:
+        print("  ⚠ 未配置 DEEPSEEK_API_KEY，只发摘录")
+
     payload = {
         "source": SOURCE_URL,
         "author": AUTHOR,
@@ -413,7 +522,11 @@ def run(
         print("  没有新文章")
 
     if notify_new and fresh:
-        webhook = webhook or os.environ.get("FEISHU_WEBHOOK", "").strip()
+        webhook = (
+            webhook
+            or os.environ.get("FEISHU_WEBHOOK_URL", "").strip()
+            or os.environ.get("FEISHU_WEBHOOK", "").strip()
+        )
         secret = secret or os.environ.get("FEISHU_SECRET", "").strip() or None
         if not webhook:
             print("  ⚠ 未配置 FEISHU_WEBHOOK，跳过飞书推送")

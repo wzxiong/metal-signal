@@ -271,13 +271,22 @@ def render_commentary(data: dict[str, Any] | None) -> str:
         tags = "".join(
             f'<span class="cm-tag">{escape(str(tag))}</span>' for tag in item.get("tags") or []
         )
-        teaser = item.get("teaser") or ""
+        ai = item.get("ai") or {}
+        bullets = ai.get("bullets") or []
+        if bullets:
+            body = "".join(f"<li>{escape(str(b))}</li>" for b in bullets)
+            if ai.get("stance"):
+                body += f'<li class="cm-stance">倾向：{escape(str(ai["stance"]))}</li>'
+            detail = f'<ul class="cm-points">{body}</ul>'
+        else:
+            teaser = item.get("teaser") or ""
+            detail = f'<p class="cm-teaser">{escape(teaser)}</p>' if teaser else ""
         items.append(
             f"""
         <li class="cm-item">
           <div class="cm-meta"><span class="cm-date">{escape(short_date(str(item.get('date') or '')))}</span>{tags}</div>
           <a class="cm-title" href="{escape(str(item.get('url') or '#'))}" target="_blank" rel="noopener noreferrer">{escape(str(item.get('title') or ''))}</a>
-          {f'<p class="cm-teaser">{escape(teaser)}</p>' if teaser else ""}
+          {detail}
         </li>"""
         )
 
@@ -292,8 +301,9 @@ def render_commentary(data: dict[str, Any] | None) -> str:
         <a class="panel-link" href="{source}" target="_blank" rel="noopener noreferrer">全部文章 ↗</a>
       </div>
       <ul class="cm-list">{"".join(items)}</ul>
-      <p class="cm-note">外部作者的主观技术分析，标题与摘要版权归 Kitco 及作者所有，此处仅作链接汇总；
-      它<strong>不参与</strong>本站任何信号的判定。抓取于 {fetched}。</p>
+      <p class="cm-note">外部作者的主观技术分析，标题与摘要版权归 Kitco 及作者所有，此处仅作链接汇总。
+      中文要点由 AI 转述作者观点，<strong>可能有误，请以原文为准</strong>；
+      本面板<strong>不参与</strong>本站任何信号的判定。抓取于 {fetched}。</p>
     </section>"""
 
 
@@ -1082,6 +1092,10 @@ a:hover{color:#c7dcf8}
 .cm-title{font-size:14px; color:var(--text); border-bottom:none; line-height:1.5}
 .cm-title:hover{color:var(--gold)}
 .cm-teaser{margin:4px 0 0; font-size:12.5px; color:var(--muted); line-height:1.65}
+.cm-points{list-style:none; margin:6px 0 0; padding:0}
+.cm-points li{position:relative; padding-left:14px; font-size:12.5px; color:#cbd5e1; line-height:1.7}
+.cm-points li::before{content:"·"; position:absolute; left:2px; color:var(--dim)}
+.cm-points li.cm-stance{color:#fbbf24; font-weight:600}
 .cm-note{margin:14px 0 0; padding-top:12px; border-top:1px dashed rgba(255,255,255,.08); font-size:11.5px; color:var(--dim); line-height:1.7}
 .cm-note strong{color:var(--muted)}
 .panel-link{font-size:12px; color:var(--dim); border-bottom:none}

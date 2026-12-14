@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "timestamp": "2026-12-14T08:10:02+00:00",
+  "timestamp": "2026-12-14T08:10:40+00:00",
   "timestamp_beijing": "2026-12-14 16:10",
   "as_of": "2026-12-11",
   "stale": false,
@@ -27,11 +27,11 @@
     "aluminum_copper_ratio": 0.2442
   },
   "signals": {
-    "quadrant": "C",
-    "quadrant_name": "复杂盘",
-    "description": "金铜同强，通胀与不确定性并存，需要均衡应对。",
-    "risk_level": "中高",
-    "risk_score": 70,
+    "quadrant": "B",
+    "quadrant_name": "防守盘",
+    "description": "黄金强、铜弱，避险情绪浓，防守资产占优。",
+    "risk_level": "中",
+    "risk_score": 50,
     "method": "金银比 66.00（金强 / 银强）× 铜金比 0.0014（铜强 / 铜弱），取近 250 个交易日中位数",
     "thresholds": {
       "gsr": {
@@ -42,15 +42,15 @@
         "default": 75.0
       },
       "copper_gold_ratio": {
-        "value": 0.00141,
+        "value": 0.00145,
         "display": "0.0014",
         "source": "median",
         "samples": 250,
         "default": 0.002
       },
       "aluminum_copper_ratio": {
-        "value": 0.23935,
-        "display": "0.2394",
+        "value": 0.23805,
+        "display": "0.2380",
         "source": "median",
         "samples": 250,
         "default": 0.6
@@ -59,25 +59,25 @@
     "real_yield": {
       "value": 2.8,
       "date": "2026-12-11",
-      "change_20d_bp": 16.0,
-      "percentile": 92.0,
-      "corr_gold_60d": -0.27,
-      "state": "逆风",
-      "tone": "down"
+      "change_20d_bp": -6.0,
+      "percentile": 89.2,
+      "corr_gold_60d": 0.02,
+      "state": "中性",
+      "tone": "flat"
     },
     "reversal": {
       "score": 1,
       "total": 5,
       "alert": false,
-      "level": "已在下行段",
-      "tone": "down",
-      "note": "黄金近 20 日 -7.3%，趋势已经转弱；本清单检测的是上涨末端的反转信号，此时命中数偏低属于正常，请以象限与宏观锚为主。",
+      "level": "趋势健康",
+      "tone": "up",
+      "note": "",
       "items": [
         {
           "key": "acceleration",
           "label": "价格加速",
           "hit": false,
-          "detail": "黄金近 20 日 -7.3%，前 20 日 -3.1%"
+          "detail": "黄金近 20 日 -3.6%，前 20 日 -6.8%"
         },
         {
           "key": "divergence",
@@ -89,13 +89,13 @@
           "key": "lagging",
           "label": "相关资产不跟",
           "hit": false,
-          "detail": "白银近 20 日 -20.0%，相对黄金 -12.7%"
+          "detail": "白银近 20 日 -13.4%，相对黄金 -9.7%"
         },
         {
           "key": "headwind",
           "label": "宏观逆风",
           "hit": true,
-          "detail": "美元 20 日 +3.5%、实际利率 20 日 +16bp"
+          "detail": "美元 20 日 +2.3%"
         },
         {
           "key": "narrative",
@@ -107,36 +107,36 @@
           "key": "late_stage",
           "label": "末端补涨",
           "hit": false,
-          "detail": "铝铜比近 20 日 +8.7%，处于 56% 分位"
+          "detail": "铝铜比近 20 日 +5.3%，处于 59% 分位"
         }
       ]
     },
-    "regime_days": 52,
+    "regime_days": 0,
     "details": [
-      "金银比 86.48 高于阈值 66.00（近 250 个交易日中位，金强银弱，避险情绪偏浓），处于近 250 个交易日 100% 分位",
-      "铜金比 0.0014 高于阈值 0.0014（近 250 个交易日中位，铜强金弱，增长预期偏强），处于近 250 个交易日 54% 分位",
-      "铝铜比 0.2442 高于阈值 0.2394（近 250 个交易日中位，供给或能源约束上升），处于近 250 个交易日 56% 分位"
+      "金银比 86.48 高于阈值 66.00（近 250 个交易日中位，金强银弱，避险情绪偏浓），处于近 250 个交易日 99% 分位",
+      "铜金比 0.0014 低于阈值 0.0014（近 250 个交易日中位，铜弱金强，增长预期偏弱），处于近 250 个交易日 50% 分位",
+      "铝铜比 0.2442 高于阈值 0.2380（近 250 个交易日中位，供给或能源约束上升），处于近 250 个交易日 59% 分位"
     ],
     "actions": [
-      "策略风格：均衡配置，不单一押注",
-      "仓位参考：保持对冲，黄金与工业金属均配",
-      "风险提示：通胀与不确定性并存，避免追涨杀跌"
+      "策略风格：防御为主，增配避险资产",
+      "仓位参考：降低风险敞口，提高现金 / 短债比例",
+      "风险提示：股票与商品波动加大，关注美元与利率走向"
     ],
     "context": {
       "gsr": {
-        "percentile": 100.0,
+        "percentile": 99.2,
         "window": 250,
         "min": 44.16,
-        "max": 86.48
+        "max": 88.28
       },
       "copper_gold_ratio": {
-        "percentile": 54.4,
+        "percentile": 49.6,
         "window": 250,
         "min": 0.0011,
         "max": 0.0017
       },
       "aluminum_copper_ratio": {
-        "percentile": 56.0,
+        "percentile": 58.8,
         "window": 250,
         "min": 0.2117,
         "max": 0.3018
@@ -144,25 +144,58 @@
     },
     "trend": {
       "gsr": {
-        "d5": 5.0,
-        "d20": 15.86
+        "d5": 4.42,
+        "d20": 11.23
       },
       "copper_gold_ratio": {
-        "d5": -7.69,
-        "d20": -10.56
+        "d5": -2.04,
+        "d20": -9.43
       },
       "aluminum_copper_ratio": {
-        "d5": 3.34,
-        "d20": 8.73
+        "d5": 2.52,
+        "d20": 5.3
       }
     }
   },
-  "changes": {},
+  "changes": {
+    "gold": {
+      "value": -2.1,
+      "pct": -0.06
+    },
+    "silver": {
+      "value": -0.611,
+      "pct": -1.39
+    },
+    "copper": {
+      "value": -0.086,
+      "pct": -1.57
+    },
+    "aluminum": {
+      "value": 0.011451,
+      "pct": 0.88
+    },
+    "dxy": {
+      "value": -0.16,
+      "pct": -0.15
+    },
+    "gsr": {
+      "value": 1.16,
+      "pct": 1.36
+    },
+    "copper_gold_ratio": {
+      "value": -2e-05,
+      "pct": -1.37
+    },
+    "aluminum_copper_ratio": {
+      "value": 0.006,
+      "pct": 2.52
+    }
+  },
   "events": [],
   "baseline": {
-    "date": "2026-11-20",
-    "age_days": 21,
-    "usable": false
+    "date": "2026-12-10",
+    "age_days": 1,
+    "usable": true
   },
   "macro": {
     "real_yield": {
@@ -179,7 +212,7 @@
     }
   },
   "history": {
-    "days": 509,
+    "days": 522,
     "from": "2024-11-14",
     "to": "2026-12-11"
   },

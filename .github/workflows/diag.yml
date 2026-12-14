@@ -1,0 +1,37 @@
+name: Data Source Diagnostic
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Probe candidate endpoints from the runner
+        run: |
+          probe() {
+            name="$1"; url="$2"
+            code=$(curl -s -m 20 -o /tmp/out -w "%{http_code}" \
+              -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" \
+              -H "Accept: application/json,text/plain,*/*" "$url" 2>/dev/null || echo "ERR")
+            size=$(wc -c < /tmp/out 2>/dev/null || echo 0)
+            head=$(head -c 90 /tmp/out 2>/dev/null | tr -d '\n' | tr -c '[:print:]' ' ')
+            printf "%-28s http=%-4s size=%-7s %s\n" "$name" "$code" "$size" "$head"
+          }
+          echo "===== Yahoo ====="
+          probe "yahoo-q2-chart"  "https://query2.finance.yahoo.com/v8/finance/chart/GC=F?range=5d&interval=1d"
+          probe "yahoo-q1-chart"  "https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=5d&interval=1d"
+          probe "yahoo-q2-1mo"    "https://query2.finance.yahoo.com/v8/finance/chart/GC=F?range=1mo&interval=1d"
+          probe "yahoo-v7-quote"  "https://query1.finance.yahoo.com/v7/finance/quote?symbols=GC=F"
+          echo "===== Stooq ====="
+          probe "stooq-com"       "https://stooq.com/q/d/l/?s=gc.f&i=d"
+          probe "stooq-pl"        "https://stooq.pl/q/d/l/?s=gc.f&i=d"
+          echo "===== 现货 / 贵金属 API ====="
+          probe "lbma-gold-pm"    "https://prices.lbma.org.uk/json/gold_pm.json"
+          probe "gold-api"        "https://api.gold-api.com/price/XAU"
+          probe "swissquote-xau"  "https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAU/USD"
+          echo "===== 其它 ====="
+          probe "av-demo"         "https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=GC=F&apikey=demo"
+          probe "fmp-demo"        "https://financialmodelingprep.com/stable/quote?symbol=GCUSD&apikey=demo"
+          probe "fred-dfii10"     "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10"

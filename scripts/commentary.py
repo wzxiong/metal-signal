@@ -542,7 +542,8 @@ def load(path: Path | str = COMMENTARY_FILE) -> dict[str, Any] | None:
         return None
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except ValueError:
+    except ValueError as exc:
+        print(f"  ⚠ {path} 解析失败（{exc}），本次不展示外部观点")
         return None
 
 

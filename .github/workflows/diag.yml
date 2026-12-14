@@ -8,28 +8,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Probe candidate endpoints from the runner
+      - name: Probe
         run: |
-          probe() {
-            name="$1"; url="$2"
-            rm -f /tmp/out
-            code=$(curl -s -m 25 -o /tmp/out -w "%{http_code}" \
-              -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36" \
-              -H "Accept: application/json,text/plain,*/*" "$url" 2>/dev/null || true)
-            size=$(wc -c < /tmp/out 2>/dev/null || echo 0)
-            head=$(head -c 100 /tmp/out 2>/dev/null | tr -d '\n' | tr -c '[:print:]' ' ')
-            printf "%-26s http=%-4s size=%-7s %s\n" "$name" "${code:-none}" "$size" "$head"
-          }
-          echo "===== 代理 Yahoo ====="
-          probe "jina-yahoo"   "https://r.jina.ai/https://query2.finance.yahoo.com/v8/finance/chart/GC=F?range=5d&interval=1d"
-          probe "allorigins"   "https://api.allorigins.win/raw?url=https%3A%2F%2Fquery2.finance.yahoo.com%2Fv8%2Ffinance%2Fchart%2FGC%3DF%3Frange%3D5d%26interval%3D1d"
-          probe "codetabs"     "https://api.codetabs.com/v1/proxy?quest=https://query2.finance.yahoo.com/v8/finance/chart/GC=F%3Frange%3D5d%26interval%3D1d"
-          echo "===== 代理 Stooq ====="
-          probe "jina-stooq"   "https://r.jina.ai/https://stooq.com/q/d/l/?s=gc.f&i=d"
-          echo "===== gold-api 各品种 ====="
-          probe "gold-api-XAU" "https://api.gold-api.com/price/XAU"
-          probe "gold-api-XAG" "https://api.gold-api.com/price/XAG"
-          probe "gold-api-HG"  "https://api.gold-api.com/price/HG"
-          echo "===== 其它 ====="
-          probe "swissquote-xag" "https://forex-data-feed.swissquote.com/public-quotes/bboquotes/instrument/XAG/USD"
-          probe "fred-dfii10"    "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFII10"
+          echo "===== jina 完整返回（前 900 字节）====="
+          curl -s -m 40 "https://r.jina.ai/https://query2.finance.yahoo.com/v8/finance/chart/GC=F?range=5d&interval=1d" | head -c 900
+          echo; echo "===== jina + x-respond-with:text ====="
+          curl -s -m 40 -H "x-respond-with: text" "https://r.jina.ai/https://query2.finance.yahoo.com/v8/finance/chart/GC=F?range=5d&interval=1d" | head -c 300
+          echo; echo "===== gold-api 其它符号 ====="
+          for s in AL DX DXY XPT XPD; do
+            printf "%s -> " "$s"
+            curl -s -m 15 "https://api.gold-api.com/price/$s" | head -c 100
+            echo
+          done
+          echo "===== gold-api 是否有历史 ====="
+          curl -s -m 15 -o /dev/null -w "history: %{http_code}\n" "https://api.gold-api.com/history/XAU"

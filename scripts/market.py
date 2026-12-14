@@ -173,9 +173,19 @@ def _get_via_proxy(path: str, params: dict[str, Any]) -> dict[str, Any] | None:
         return None
 
     if resp.status_code != 200:
-        print(f"    代理返回 HTTP {resp.status_code}")
+        print(f"    代理返回 HTTP {resp.status_code}: {(resp.text or '')[:120]}")
         return None
-    return extract_json_payload(resp.text or "")
+
+    payload = extract_json_payload(resp.text or "")
+    if payload is None:
+        print(f"    代理响应无法解析: {(resp.text or '')[:120]}")
+        return None
+
+    results = ((payload.get("chart") or {}).get("result") or [])
+    if not results:
+        print(f"    代理返回空结果: {str(payload)[:120]}")
+        return None
+    return payload
 
 
 def _get(path: str, params: dict[str, Any]) -> dict[str, Any]:

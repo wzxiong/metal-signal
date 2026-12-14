@@ -101,13 +101,38 @@ jobs:
 
       - name: Flag degraded data
         if: steps.fetch.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "::warning::行情抓取失败，本次为降级发布（页面会显示数据滞后提示）"
           {
-            echo "### ⚠️ 本次抓取失败"
+            echo "### 本次抓取失败"
             echo ""
-            echo "已使用历史缓存降级发布，详见上方日志。常见原因：Yahoo 对云端 IP 限流（HTTP 429）。"
+            echo "已使用历史缓存降级发布，详见上方日志。"
           } >> "$GITHUB_STEP_SUMMARY"
+
+          # 静默降级最危险：页面上有提示条，但没人天天看。
+          # 失败时开一个 issue；已存在未关闭的就跳过，避免每天刷一条。
+          existing=$(gh issue list --repo "${{ github.repository }}" --state open \
+            --search 'in:title 行情抓取失败' --json number -q '.[0].number' 2>/dev/null || true)
+          if [ -n "$existing" ]; then
+            echo "已有未关闭的告警 issue #$existing，跳过重复创建"
+            exit 0
+          fi
+
+          cat > /tmp/alert-body.md <<'BODY'
+          定时任务取不到行情，站点正在用历史缓存降级发布。
+
+          请检查最近的 Actions 运行日志。常见原因：
+          - Yahoo 对云端 IP 限流（HTTP 429）
+          - 代理兜底（r.jina.ai）同时失败
+
+          数据恢复后请手动关闭本 issue。
+          BODY
+
+          gh issue create --repo "${{ github.repository }}" \
+            --title "行情抓取失败（$(date -u '+%Y-%m-%d')）" \
+            --body-file /tmp/alert-body.md
 
       - name: Commit data back
         run: |

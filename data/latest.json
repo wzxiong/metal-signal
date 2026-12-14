@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "timestamp": "2026-12-14T08:03:35+00:00",
-  "timestamp_beijing": "2026-12-14 16:03",
+  "timestamp": "2026-12-14T08:05:57+00:00",
+  "timestamp_beijing": "2026-12-14 16:05",
   "as_of": "2026-11-20",
   "stale": true,
   "stale_reason": "核心品种全部抓取失败，展示的是历史缓存值",

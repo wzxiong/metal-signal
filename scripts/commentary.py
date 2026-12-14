@@ -409,6 +409,17 @@ def post_feishu(
             print(f"  ✗ 飞书返回 HTTP {status}: {resp.text[:200]}")
             return False
 
+        # 飞书签名错误 / 参数错误时 HTTP 仍是 200，必须看 body 里的 code
+        try:
+            result = resp.json()
+        except ValueError:
+            return True
+        code = result.get("code", 0) if isinstance(result, dict) else 0
+        if code not in (0, None):
+            print(f"  ✗ 飞书返回 code={code}: {result.get('msg')}")
+            return False
+        return True
+
     return status == 200
 
 

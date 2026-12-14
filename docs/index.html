@@ -216,6 +216,20 @@ a:hover{color:#c7dcf8}
 .macro-d.muted{color:var(--dim)}
 .macro-d.flat{color:var(--muted)}
 
+.cm-list{list-style:none; padding:0; margin:0}
+.cm-item{padding:12px 0; border-top:1px solid rgba(255,255,255,.05)}
+.cm-item:first-child{border-top:none; padding-top:2px}
+.cm-meta{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px}
+.cm-date{font-size:11.5px; color:var(--dim); font-variant-numeric:tabular-nums}
+.cm-tag{font-size:10px; color:var(--muted); background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:6px; padding:1px 6px}
+.cm-title{font-size:14px; color:var(--text); border-bottom:none; line-height:1.5}
+.cm-title:hover{color:var(--gold)}
+.cm-teaser{margin:4px 0 0; font-size:12.5px; color:var(--muted); line-height:1.65}
+.cm-note{margin:14px 0 0; padding-top:12px; border-top:1px dashed rgba(255,255,255,.08); font-size:11.5px; color:var(--dim); line-height:1.7}
+.cm-note strong{color:var(--muted)}
+.panel-link{font-size:12px; color:var(--dim); border-bottom:none}
+.panel-link:hover{color:#93b4e6}
+
 .notice h3{margin:0 0 8px; font-size:15px}
 .notice p{margin:0; font-size:13px; color:var(--muted); line-height:1.8}
 .notice strong{color:#fca5a5}
@@ -247,7 +261,7 @@ a:hover{color:#c7dcf8}
       </div>
     </header>
 
-    <div class="banner banner-warn" role="alert"><span class="banner-icon">⚠️</span><div><strong>数据降级：</strong>核心品种全部抓取失败，展示的是历史缓存值</div></div><div class="banner banner-warn" role="alert"><span class="banner-icon">🕒</span><div><strong>数据可能滞后：</strong>观察日为 2026-11-20，距今 23 天，请以最新行情为准。</div></div>
+    <div class="banner banner-warn" role="alert"><span class="banner-icon">⚠️</span><div><strong>数据降级：</strong>核心品种全部抓取失败，展示的是历史缓存值</div></div><div class="banner banner-warn" role="alert"><span class="banner-icon">🕒</span><div><strong>数据可能滞后：</strong>观察日为 2026-11-20，距今 24 天，请以最新行情为准。</div></div>
 
     <section class="grid prices" aria-label="主要品种价格">
       
@@ -508,13 +522,54 @@ a:hover{color:#c7dcf8}
       <ul class="signals"><li>策略风格：均衡配置，不单一押注</li><li>仓位参考：保持对冲，黄金与工业金属均配</li><li>风险提示：通胀与不确定性并存，避免追涨杀跌</li></ul>
     </section>
 
+    
+    <section class="panel commentary">
+      <div class="panel-head">
+        <h3>外部观点<span class="panel-sub">Kitco 专栏 · Przemyslaw Radomski</span></h3>
+        <a class="panel-link" href="https://www.kitco.com/author/przemyslaw-radomski" target="_blank" rel="noopener noreferrer">全部文章 ↗</a>
+      </div>
+      <ul class="cm-list">
+        <li class="cm-item">
+          <div class="cm-meta"><span class="cm-date">12-10</span><span class="cm-tag">黄金</span><span class="cm-tag">利率/美联储</span><span class="cm-tag">历史类比</span></div>
+          <a class="cm-title" href="https://www.kitco.com/opinion/2026-12-10/golds-rebound-now-matches-2013s-almost-percent" target="_blank" rel="noopener noreferrer">Gold&#x27;s rebound now matches 2013&#x27;s, almost to the percent</a>
+          <p class="cm-teaser">Yesterday, I wrote that if gold held up after a hawkish Fed, the final part of its upswing would likely still…</p>
+        </li>
+        <li class="cm-item">
+          <div class="cm-meta"><span class="cm-date">12-01</span><span class="cm-tag">黄金</span><span class="cm-tag">美元</span></div>
+          <a class="cm-title" href="https://www.kitco.com/opinion/2026-12-01/what-usd-indexs-invalidated-breakout-means-gold" target="_blank" rel="noopener noreferrer">What the USD index&#x27;s invalidated breakout means for gold</a>
+          <p class="cm-teaser">Yesterday, I wrote about the USD Index: &quot;I think that a corrective downswing will be seen earlier.&quot; Its breako…</p>
+        </li>
+        <li class="cm-item">
+          <div class="cm-meta"><span class="cm-date">11-27</span><span class="cm-tag">白银</span><span class="cm-tag">实物需求</span></div>
+          <a class="cm-title" href="https://www.kitco.com/opinion/2026-11-27/silver-buyers-india-are-back-will-they-stay" target="_blank" rel="noopener noreferrer">Silver buyers in India are back. will they stay?</a>
+          <p class="cm-teaser">While China kept more of its silver at home in October, India&#x27;s imports nearly tripled, a sign that demand hel…</p>
+        </li>
+        <li class="cm-item">
+          <div class="cm-meta"><span class="cm-date">11-18</span><span class="cm-tag">黄金</span><span class="cm-tag">白银</span><span class="cm-tag">铜</span></div>
+          <a class="cm-title" href="https://www.kitco.com/opinion/2026-11-18/silver-and-copper-lead-gold-lower-dollar-rises" target="_blank" rel="noopener noreferrer">Silver and copper lead gold lower as the dollar rises</a>
+          <p class="cm-teaser">Two weeks ago, I wrote that silver was likely to move toward $42-$44. Today, it’s less than $2 above that rang…</p>
+        </li>
+        <li class="cm-item">
+          <div class="cm-meta"><span class="cm-date">11-17</span><span class="cm-tag">黄金</span><span class="cm-tag">白银</span><span class="cm-tag">利率/美联储</span></div>
+          <a class="cm-title" href="https://www.kitco.com/opinion/2026-11-17/silver-paying-rate-rise-has-not-happened-yet" target="_blank" rel="noopener noreferrer">Silver is paying for a rate rise that has not happened yet</a>
+          <p class="cm-teaser">Silver lost about 11% in a week while gold lost about 6%, and the main cause is the rising cost of money, not…</p>
+        </li>
+        <li class="cm-item">
+          <div class="cm-meta"><span class="cm-date">11-13</span><span class="cm-tag">黄金</span><span class="cm-tag">历史类比</span></div>
+          <a class="cm-title" href="https://www.kitco.com/opinion/2026-11-13/golds-break-below-october-low-mirrors-april-2013" target="_blank" rel="noopener noreferrer">Gold&#x27;s break below the October low mirrors April 2013</a>
+          <p class="cm-teaser">At the moment of writing these words, December gold futures trade near $3,900, after an overnight move up to $…</p>
+        </li></ul>
+      <p class="cm-note">外部作者的主观技术分析，标题与摘要版权归 Kitco 及作者所有，此处仅作链接汇总；
+      它<strong>不参与</strong>本站任何信号的判定。抓取于 2026-12-14 15:36。</p>
+    </section>
+
     <section class="panel notice">
       <h3>⚠️ 使用须知</h3>
       <p>本工具仅为宏观状态跟踪与数据可视化，<strong>不构成任何投资建议</strong>。金属价格受多重因素驱动，历史规律不代表未来表现；四象限基于经验阈值划分，请结合自身风险承受能力独立决策。</p>
     </section>
 
     <footer class="site-foot">
-      <p>数据来源 Yahoo Finance（—）· 生成于 2026-12-13 17:41</p>
+      <p>数据来源 Yahoo Finance（—）· 生成于 2026-12-14 15:38</p>
       <p><a href="https://wzxiong.github.io/metal-signal/" target="_blank" rel="noopener">在线地址</a> · <a href="https://mp.weixin.qq.com/s/HigsrOVaJMtpY2M0_oeWJA" target="_blank" rel="noopener">参考文章：Allocation Lab 宏观交易框架</a></p>
     </footer>
   </div>

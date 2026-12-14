@@ -35,6 +35,7 @@ from scripts.config import (
     REFERENCE_URL,
     SITE_URL,
 )
+from scripts.commentary import COMMENTARY_FILE, load as load_commentary
 from scripts.signals import build_signals, compute_ratios, quadrant_code
 
 # ---------------------------------------------------------------- 常量
@@ -258,6 +259,42 @@ def render_risk_meter(score: int, level: str) -> str:
         <div class="risk-track"><span class="risk-fill" style="width:{score}%;--risk:{color}"></span></div>
         <div class="risk-scale"><span>低</span><span>中</span><span>高</span></div>
       </div>"""
+
+
+def render_commentary(data: dict[str, Any] | None) -> str:
+    """外部观点：只放标题、日期、摘要和链接，不做任何结论推演。"""
+    if not data or not data.get("items"):
+        return ""
+
+    items = []
+    for item in data["items"]:
+        tags = "".join(
+            f'<span class="cm-tag">{escape(str(tag))}</span>' for tag in item.get("tags") or []
+        )
+        teaser = item.get("teaser") or ""
+        items.append(
+            f"""
+        <li class="cm-item">
+          <div class="cm-meta"><span class="cm-date">{escape(short_date(str(item.get('date') or '')))}</span>{tags}</div>
+          <a class="cm-title" href="{escape(str(item.get('url') or '#'))}" target="_blank" rel="noopener noreferrer">{escape(str(item.get('title') or ''))}</a>
+          {f'<p class="cm-teaser">{escape(teaser)}</p>' if teaser else ""}
+        </li>"""
+        )
+
+    author = escape(str(data.get("author") or ""))
+    fetched = escape(str(data.get("fetched_at") or ""))
+    source = escape(str(data.get("source") or ""))
+
+    return f"""
+    <section class="panel commentary">
+      <div class="panel-head">
+        <h3>外部观点<span class="panel-sub">Kitco 专栏 · {author}</span></h3>
+        <a class="panel-link" href="{source}" target="_blank" rel="noopener noreferrer">全部文章 ↗</a>
+      </div>
+      <ul class="cm-list">{"".join(items)}</ul>
+      <p class="cm-note">外部作者的主观技术分析，标题与摘要版权归 Kitco 及作者所有，此处仅作链接汇总；
+      它<strong>不参与</strong>本站任何信号的判定。抓取于 {fetched}。</p>
+    </section>"""
 
 
 def render_checklist(signals: dict[str, Any]) -> str:
@@ -547,6 +584,7 @@ def render(
     output_path: Path | str = OUTPUT_FILE,
     write: bool = True,
     now: datetime | None = None,
+    commentary_path: Path | str = COMMENTARY_FILE,
 ) -> str:
     latest_path = Path(latest_path)
     output_path = Path(output_path)
@@ -674,6 +712,7 @@ def render(
     streak_html = (
         f'<p class="status-streak">已连续 {streak} 个交易日处于该象限</p>' if streak else ""
     )
+    commentary_html = render_commentary(load_commentary(commentary_path))
     checklist_html = render_checklist(signals)
     macro_html = render_macro_panel(latest, signals)
 
@@ -753,6 +792,8 @@ def render(
       <div class="panel-head"><h3>🎯 建议动作<span class="panel-sub">框架推导，非投资建议</span></h3></div>
       <ul class="signals">{actions_html}</ul>
     </section>
+
+    {commentary_html}
 
     <section class="panel notice">
       <h3>⚠️ 使用须知</h3>
@@ -1031,6 +1072,20 @@ a:hover{color:#c7dcf8}
 .macro-d.up{color:#4ade80}
 .macro-d.muted{color:var(--dim)}
 .macro-d.flat{color:var(--muted)}
+
+.cm-list{list-style:none; padding:0; margin:0}
+.cm-item{padding:12px 0; border-top:1px solid rgba(255,255,255,.05)}
+.cm-item:first-child{border-top:none; padding-top:2px}
+.cm-meta{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px}
+.cm-date{font-size:11.5px; color:var(--dim); font-variant-numeric:tabular-nums}
+.cm-tag{font-size:10px; color:var(--muted); background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:6px; padding:1px 6px}
+.cm-title{font-size:14px; color:var(--text); border-bottom:none; line-height:1.5}
+.cm-title:hover{color:var(--gold)}
+.cm-teaser{margin:4px 0 0; font-size:12.5px; color:var(--muted); line-height:1.65}
+.cm-note{margin:14px 0 0; padding-top:12px; border-top:1px dashed rgba(255,255,255,.08); font-size:11.5px; color:var(--dim); line-height:1.7}
+.cm-note strong{color:var(--muted)}
+.panel-link{font-size:12px; color:var(--dim); border-bottom:none}
+.panel-link:hover{color:#93b4e6}
 
 .notice h3{margin:0 0 8px; font-size:15px}
 .notice p{margin:0; font-size:13px; color:var(--muted); line-height:1.8}

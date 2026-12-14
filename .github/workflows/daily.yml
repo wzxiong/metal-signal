@@ -69,6 +69,15 @@ jobs:
         continue-on-error: true
         run: python -m scripts.fetch_data
 
+      # 外部观点（Kitco 专栏），失败不影响主流程
+      - name: Fetch external commentary
+        continue-on-error: true
+        env:
+          # 没配这两个 secret 时只更新页面，不发飞书
+          FEISHU_WEBHOOK: ${{ secrets.FEISHU_WEBHOOK }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+        run: python -m scripts.commentary
+
       # 即使行情降级也照常构建，让页面显示的"数据已滞后"第一时间可见
       - name: Build static site
         run: python -m scripts.build_site

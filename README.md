@@ -225,6 +225,48 @@ date,timestamp,gold,silver,copper,aluminum,dxy,gsr,copper_gold_ratio,aluminum_co
 
 ---
 
+## 外部观点与飞书推送
+
+页面上有一个「外部观点」面板，汇总 Kitco 专栏作者
+[Przemyslaw Radomski](https://www.kitco.com/author/przemyslaw-radomski) 的最新文章。
+它是**内容源，不是信号源**：只放标题、日期、摘要和链接，不参与任何象限/清单的计算。
+
+### 抓什么、怎么摘
+
+- 列表来自作者页的 Next.js `__NEXT_DATA__`（`nodeListByAuthor`），取最近 6 篇
+- 每篇文章的正文也在 `nodeByUrlAlias.bodyWithEmbeddedMedia.value` 里
+- 摘要是**摘录式**的：原文首段（他的核心判断）+ 文中 `**小标题**` 提纲 + 提到的关键价位。
+  不做改写、不做推断——CI 里没有大模型密钥，硬"总结"容易把作者观点说成别的意思
+- 抓取失败时保留上一次的结果，不影响页面构建
+
+### 新文章推送到飞书
+
+每次运行会对比上一份 `data/commentary.json`，发现新文章就推一张卡片到飞书群：
+
+```
+标题
+2026-12-10 · 黄金 / 历史类比
+首段摘录…
+────────
+文中结构：- 小标题1 - 小标题2 …
+提到的价位：$3,800 · $4.0–4.25 percent
+[ 阅读全文 ]
+```
+
+配置（三步，都在网页上点）：
+
+1. 飞书群里「设置 → 群机器人 → 添加机器人 → 自定义机器人」，复制 webhook 地址
+2. 仓库 `Settings → Secrets and variables → Actions → New repository secret`
+   - 必填：`FEISHU_WEBHOOK`
+   - 如果机器人开了「签名校验」，再加 `FEISHU_SECRET`
+3. 不用改代码：下一次定时任务就会带上推送
+
+> 没配 secret 时只更新页面、不发飞书，日志里会写「未配置 FEISHU_WEBHOOK，跳过飞书推送」。
+> 首次抓取不会把历史文章一次性推一遍（比对为空时视为首次）。
+> 每次最多推 3 篇，避免补抓时刷屏。
+
+---
+
 ## 免责声明
 
 本工具仅用于宏观状态跟踪与数据可视化，**不构成任何投资建议**。

@@ -1,0 +1,36 @@
+name: Proxy Debug
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements.txt
+      - name: Compare curl / requests / curl_cffi
+        run: |
+          python - <<'PY'
+          import sys; sys.path.insert(0, ".")
+          import requests
+          from scripts.market import session
+
+          target = "https://query2.finance.yahoo.com/v8/finance/chart/GC=F?range=1mo&interval=1d"
+          url = f"https://r.jina.ai/{target}"
+          hdrs = {"x-respond-with": "text", "x-no-cache": "true"}
+
+          for name, getter in [
+              ("requests", lambda: requests.get(url, headers=hdrs, timeout=45)),
+              ("curl_cffi", lambda: session().get(url, headers=hdrs, timeout=45)),
+          ]:
+              try:
+                  r = getter()
+                  print(f"[{name}] status={r.status_code} len={len(r.text)}")
+                  print(f"[{name}] head={r.text[:200]!r}")
+              except Exception as exc:
+                  print(f"[{name}] EXC {type(exc).__name__}: {exc}")
+          PY

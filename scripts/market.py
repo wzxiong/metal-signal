@@ -339,7 +339,11 @@ def _closes(result: dict[str, Any]) -> list[float]:
 
 def parse_daily(payload: dict[str, Any]) -> list[tuple[date, float]]:
     """从 chart 响应里取 (交易日, 收盘价) 序列，按日期升序。"""
-    result = _chart_result(payload)
+    return _daily_rows(_chart_result(payload))
+
+
+def _daily_rows(result: dict[str, Any]) -> list[tuple[date, float]]:
+    """只吃已经拆好的 chart.result，供内部复用。"""
     meta = result.get("meta") or {}
     timestamps = result.get("timestamp") or []
 
@@ -412,7 +416,7 @@ def fetch_close(symbols: Sequence[str], period: str = "1mo") -> Quote | None:
             )
             result = _chart_result(payload)
             meta = result.get("meta") or {}
-            rows = parse_daily(result)
+            rows = _daily_rows(result)
             if not rows:
                 raise YahooError("没有日线数据")
 

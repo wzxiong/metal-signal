@@ -15,17 +15,8 @@ jobs:
       - name: Trace
         run: |
           python - <<'PY'
-          import sys, traceback; sys.path.insert(0, ".")
-          from scripts import market
-          print("proxy fn:", market._get_via_proxy)
-          try:
-              p = market._get("/v8/finance/chart/GC=F", {"range": "1mo", "interval": "1d"})
-              print("_get OK -> result len:", len(p["chart"]["result"]))
-          except Exception:
-              traceback.print_exc()
-          try:
-              q = market.fetch_close(["GC=F"])
-              print("quote:", q)
-          except Exception:
-              traceback.print_exc()
+          import sys; sys.path.insert(0, ".")
+          from scripts.market import fetch_close
+          for syms in (["GC=F"], ["SI=F"], ["HG=F"], ["ALI=F", "ALM=F"], ["DX-Y.NYB", "DX=F"], ["^VIX"]):
+              print(syms, "->", fetch_close(syms))
           PY

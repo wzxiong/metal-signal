@@ -1,0 +1,31 @@
+name: Fetch Debug
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -r requirements.txt
+      - name: Trace
+        run: |
+          python - <<'PY'
+          import sys, traceback; sys.path.insert(0, ".")
+          from scripts import market
+          print("proxy fn:", market._get_via_proxy)
+          try:
+              p = market._get("/v8/finance/chart/GC=F", {"range": "1mo", "interval": "1d"})
+              print("_get OK -> result len:", len(p["chart"]["result"]))
+          except Exception:
+              traceback.print_exc()
+          try:
+              q = market.fetch_close(["GC=F"])
+              print("quote:", q)
+          except Exception:
+              traceback.print_exc()
+          PY

@@ -37,7 +37,7 @@ from scripts.config import (
     UTC,
 )
 from scripts.market import Quote, fetch_close, fetch_fred_series, transport_name
-from scripts.signals import build_signals, compute_ratios
+from scripts.signals import build_signals, compute_ratios, quadrant_code, resolve_thresholds
 
 SCHEMA_VERSION = 2
 
@@ -268,11 +268,23 @@ def run(
     else:
         print("  ✗ 核心品种全部抓取失败，本次不写入历史")
 
-    # 信号（用更新后的历史算分位与阈值）
+    # 先把象限写进当天这一行，再算信号——否则"已连续 N 日"会漏掉今天
+    if core_ok:
+        thresholds = resolve_thresholds(rows)
+        row["quadrant"] = (
+            quadrant_code(
+                ratios.get("gsr"),
+                ratios.get("copper_gold_ratio"),
+                thresholds["gsr"]["value"],
+                thresholds["copper_gold_ratio"]["value"],
+            )
+            or ""
+        )
+        rows = hist.upsert(rows, row)
+
     signals = build_signals(prices, ratios, rows)
 
     if core_ok:
-        row["quadrant"] = signals.get("quadrant") or ""
         row["reversal_score"] = signals["reversal"]["score"]
         rows = hist.upsert(rows, row)
         if write:

@@ -13,6 +13,7 @@ HTTP 429，伪装后基本不再触发；装不上 curl_cffi 时自动退回 req
 
 from __future__ import annotations
 
+import json
 import random
 import time
 from dataclasses import dataclass
@@ -32,6 +33,12 @@ except Exception:  # noqa: BLE001 - 缺依赖时优雅降级
     HAS_BROWSER_TLS = False
 
 TIMEOUT = 20
+
+# Yahoo 对云端 IP 长期返回 429（实测 GitHub runner 全部端点三周都是 Too Many Requests）。
+# r.jina.ai 带 x-respond-with: text 时会把目标 URL 的响应原样返回，
+# 等于一个透明代理——JSON 结构与直连完全一致，解析器不用改。
+PROXY_PREFIX = "https://r.jina.ai/"
+PROXY_TIMEOUT = 45
 RETRIES = 4
 BACKOFF_BASE = 4.0
 BACKOFF_MAX = 25.0
@@ -137,6 +144,40 @@ def _retry_after(resp: Any) -> float | None:
         return None
 
 
+def extract_json_payload(text: str) -> dict[str, Any] | None:
+    """从代理返回的文本里取出第一个 JSON 对象。"""
+    start = text.find("{")
+    if start < 0:
+        return None
+    try:
+        obj, _ = json.JSONDecoder().raw_decode(text[start:])
+    except ValueError:
+        return None
+    return obj if isinstance(obj, dict) and "chart" in obj else None
+
+
+def _get_via_proxy(path: str, params: dict[str, Any]) -> dict[str, Any] | None:
+    """通过 r.jina.ai 读取 chart 接口（绕过 Yahoo 的 429）。"""
+    from urllib.parse import urlencode
+
+    query = urlencode(params)
+    target = f"{YAHOO_HOSTS[0]}{path}" + (f"?{query}" if query else "")
+    try:
+        resp = session().get(
+            f"{PROXY_PREFIX}{target}",
+            headers={"x-respond-with": "text", "x-no-cache": "true"},
+            timeout=PROXY_TIMEOUT,
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"    代理请求失败: {exc}")
+        return None
+
+    if resp.status_code != 200:
+        print(f"    代理返回 HTTP {resp.status_code}")
+        return None
+    return extract_json_payload(resp.text or "")
+
+
 def _get(path: str, params: dict[str, Any]) -> dict[str, Any]:
     """带退避地请求 chart 接口，返回解析后的 JSON。"""
     last_error: Exception | None = None
@@ -175,9 +216,12 @@ def _get(path: str, params: dict[str, Any]) -> dict[str, Any]:
                 if chart.get("result"):
                     return payload
 
-                # Yahoo 被限流时常常返回 result: [] 而不是 429，同样需要退避重试
+                # Yahoo 被限流时常常返回 result: [] 而不是 429
                 last_error = YahooError("接口返回空结果（疑似限流）")
                 _note_rate_limited()
+                proxied = _get_via_proxy(path, params)
+                if proxied is not None:
+                    return proxied
                 # 会话可能失效了，下一轮重新握手
                 crumb = _warm_session(force=True)
                 break
@@ -185,6 +229,9 @@ def _get(path: str, params: dict[str, Any]) -> dict[str, Any]:
             if status == 429:
                 last_error = YahooError("HTTP 429 限流")
                 _note_rate_limited()
+                proxied = _get_via_proxy(path, params)
+                if proxied is not None:
+                    return proxied
                 wait = _retry_after(resp)
                 if wait:
                     time.sleep(min(wait, 15))

@@ -7,6 +7,7 @@ from datetime import date, datetime, timezone
 
 from scripts.market import (
     YahooError,
+    extract_json_payload,
     _last_closed_bar,
     _parse_fred_csv,
     _trading_date,
@@ -78,6 +79,23 @@ class QuoteTest(unittest.TestCase):
         )
         with self.assertRaises(YahooError):
             parse_quote(data, "X")
+
+
+class ProxyPayloadTest(unittest.TestCase):
+    """r.jina.ai 代理返回的正文里要能取出 chart JSON。"""
+
+    raw = '{"chart":{"result":[],"error":null}}'
+
+    def test_plain_json(self) -> None:
+        self.assertEqual(extract_json_payload(self.raw), {"chart": {"result": [], "error": None}})
+
+    def test_markdown_wrapped(self) -> None:
+        wrapped = "Title: foo\n\nURL Source: https://x\n\nMarkdown Content:\n" + self.raw + "\n"
+        self.assertIsNotNone(extract_json_payload(wrapped))
+
+    def test_non_json_returns_none(self) -> None:
+        self.assertIsNone(extract_json_payload("<html>nope</html>"))
+        self.assertIsNone(extract_json_payload('{"other": 1}'))
 
 
 class CloseOnlyTest(unittest.TestCase):

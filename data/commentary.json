@@ -1,8 +1,27 @@
 {
   "source": "https://www.kitco.com/author/przemyslaw-radomski",
   "author": "Przemyslaw Radomski",
-  "fetched_at": "2026-12-14 18:00",
+  "fetched_at": "2026-12-16 00:02",
   "items": [
+    {
+      "title": "Gold shows strength as the dollar hits a 21-month high",
+      "url": "https://www.kitco.com/opinion/2026-12-14/gold-shows-strength-dollar-hits-21-month-high",
+      "date": "2026-12-14",
+      "teaser": "On November 18, I wrote that the next target for the USD Index was above 105. This morning, it moved up to 105…",
+      "tags": [
+        "黄金",
+        "美元"
+      ],
+      "ai": {
+        "bullets": [
+          "美元指数已接近长期下降阻力线，上行空间似乎有限。",
+          "黄金相对美元走强，美元暂停上涨可能延长金银的修正性反弹。",
+          "作者认为这不会破坏贵金属中期看空前景，2013年黄金下跌无需美元飙升。"
+        ],
+        "stance": "看空",
+        "model": "deepseek-chat"
+      }
+    },
     {
       "title": "Gold's rebound now matches 2013's, almost to the percent",
       "url": "https://www.kitco.com/opinion/2026-12-10/golds-rebound-now-matches-2013s-almost-percent",
@@ -96,25 +115,6 @@
           "白银近期下跌主因是利率预期上升，而非白银短缺结束。",
           "作者认为利率上升对白银在12月会议前构成利空。",
           "白银长期供需基本面未变，仍预测连续第六年短缺。"
-        ],
-        "stance": "看空",
-        "model": "deepseek-chat"
-      }
-    },
-    {
-      "title": "Gold's break below the October low mirrors April 2013",
-      "url": "https://www.kitco.com/opinion/2026-11-13/golds-break-below-october-low-mirrors-april-2013",
-      "date": "2026-11-13",
-      "teaser": "At the moment of writing these words, December gold futures trade near $3,900, after an overnight move up to $…",
-      "tags": [
-        "黄金",
-        "历史类比"
-      ],
-      "ai": {
-        "bullets": [
-          "作者认为金价跌破10月低点确认了最终反弹已结束，走势类似2013年4月暴跌前的形态。",
-          "作者判断本轮下跌比2013年更快，突破后的小幅反弹只是对破位的验证。",
-          "作者预计金价下一步大概率下跌，目标约3500美元。"
         ],
         "stance": "看空",
         "model": "deepseek-chat"

@@ -63,9 +63,23 @@ DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
 SUMMARY_MODEL = "deepseek-chat"
 SUMMARY_MAX_CHARS = 6000
 
-SUMMARY_PROMPT = """下面是一篇贵金属分析文章的正文。请用中文输出 3 条要点，**只转述作者本人的判断**，
-不要加入你自己的评价、推测或投资建议。每条不超过 40 字，以 "- " 开头。
-最后单独一行写 "倾向：看多/看空/中性"，只根据作者观点判断。
+SUMMARY_VERSION = 2
+
+SUMMARY_PROMPT = """下面是一篇贵金属分析文章。请用中文总结作者观点，**只转述作者本人的判断**，
+不要加入你自己的评价、推测或投资建议。
+
+严格输出一个 JSON 对象（不要 markdown 代码块），字段如下：
+{
+  "view": "一句话核心观点：写清方向和节奏/条件，不超过 60 字；若作者同时有短期和中期判断，都写进去",
+  "points": ["主要依据 1", "主要依据 2", "主要依据 3"],
+  "levels": ["文中给出的关键价位、阻力/支撑位或触发条件，每条一句；没有就给空数组"],
+  "stance": "看多|看空|中性"
+}
+
+要求：
+- view 必须是读者一眼能懂的结论，不能只复述指标变化；
+- points 2-3 条，每条不超过 45 字；
+- stance 表示作者对贵金属（主要是黄金）的中期倾向。
 
 标题：{title}
 正文：
@@ -252,12 +266,16 @@ def summarize_article(
     caller: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
     """调用 DeepSeek 生成中文要点。失败返回 None，由调用方退回摘录。"""
-    prompt = SUMMARY_PROMPT.format(title=title, body=body[:SUMMARY_MAX_CHARS])
+    # 提示词里带 JSON 示例的大括号，不能用 str.format
+    prompt = SUMMARY_PROMPT.replace("{title}", title).replace(
+        "{body}", body[:SUMMARY_MAX_CHARS]
+    )
     payload = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
-        "temperature": 0.3,
-        "max_tokens": 400,
+        "temperature": 0.2,
+        "max_tokens": 700,
+        "response_format": {"type": "json_object"},
     }
 
     if caller is not None:
@@ -288,9 +306,53 @@ def summarize_article(
     except (KeyError, IndexError, TypeError):
         return None
 
+    return parse_summary(str(text), model=model)
+
+
+def parse_summary(text: str, model: str = SUMMARY_MODEL) -> dict[str, Any] | None:
+    """解析模型输出。兼容旧的要点格式，主要走 JSON 结构。"""
+    raw = str(text or "").strip()
+    raw = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw, flags=re.S).strip()
+
+    obj: dict[str, Any] | None = None
+    try:
+        loaded = json.loads(raw)
+        if isinstance(loaded, dict):
+            obj = loaded
+    except ValueError:
+        start, end = raw.find("{"), raw.rfind("}")
+        if start >= 0 and end > start:
+            try:
+                loaded = json.loads(raw[start : end + 1])
+                if isinstance(loaded, dict):
+                    obj = loaded
+            except ValueError:
+                obj = None
+
+    if obj is not None and obj.get("view"):
+        points = [
+            str(p).strip()[:80]
+            for p in (obj.get("points") or [])
+            if str(p).strip()
+        ][:3]
+        levels = [
+            str(p).strip()[:80]
+            for p in (obj.get("levels") or [])
+            if str(p).strip()
+        ][:4]
+        return {
+            "v": SUMMARY_VERSION,
+            "view": str(obj["view"]).strip()[:120],
+            "points": points,
+            "levels": levels,
+            "stance": str(obj.get("stance") or "").strip()[:10],
+            "model": model,
+        }
+
+    # 旧格式兜底：3 条要点 + 倾向
     bullets, stance = [], ""
-    for raw in str(text).splitlines():
-        line = raw.strip()
+    for line in raw.splitlines():
+        line = line.strip()
         if not line:
             continue
         if re.match(r"^[-•*]\s", line):
@@ -300,38 +362,89 @@ def summarize_article(
 
     if not bullets:
         return None
-    return {"bullets": bullets[:3], "stance": stance, "model": model}
+    return {
+        "v": SUMMARY_VERSION,
+        "view": "",
+        "points": bullets[:3],
+        "levels": [],
+        "stance": stance,
+        "model": model,
+    }
 
 
 def build_feishu_card(item: dict[str, Any], digest: dict[str, Any]) -> dict[str, Any]:
     """飞书自定义机器人 interactive 卡片。"""
     tags = " / ".join(item.get("tags") or []) or "贵金属"
     ai = item.get("ai") or {}
-    blocks = [f'**{escape_md(str(item.get("date") or ""))}** · {escape_md(tags)}']
+    elements: list[dict[str, Any]] = []
 
-    if ai.get("bullets"):
-        blocks.extend(f"- {escape_md(b)}" for b in ai["bullets"])
+    def section(title: str, lines: list[str]) -> dict[str, Any]:
+        body = "\n".join(f"- {escape_md(line)}" for line in lines)
+        return {
+            "tag": "div",
+            "text": {"tag": "lark_md", "content": f"**{title}**\n{body}"},
+        }
+
+    elements.append(
+        {
+            "tag": "div",
+            "text": {
+                "tag": "lark_md",
+                "content": f'**{escape_md(str(item.get("date") or ""))}** · {escape_md(tags)}',
+            },
+        }
+    )
+
+    view = ai.get("view")
+    if view:
+        # 先给结论，再给依据和条件——这是这一版卡片最重要的改动
+        conclusion = f"**核心观点**\n{escape_md(view)}"
+        if ai.get("stance"):
+            conclusion += f"\n\n**倾向**：{escape_md(ai['stance'])}"
+        elements.append({"tag": "div", "text": {"tag": "lark_md", "content": conclusion}})
+
+        if ai.get("points"):
+            elements.append({"tag": "hr"})
+            elements.append(section("作者依据", ai["points"]))
+        if ai.get("levels"):
+            elements.append({"tag": "hr"})
+            elements.append(section("关键价位 / 条件", ai["levels"]))
+        elif digest.get("numbers"):
+            elements.append({"tag": "hr"})
+            elements.append(
+                section("提到的价位", [str(n) for n in digest["numbers"]][:6])
+            )
+    elif ai.get("bullets"):
+        blocks = [f"- {escape_md(b)}" for b in ai["bullets"]]
         if ai.get("stance"):
             blocks.append(f"\n**倾向**：{escape_md(ai['stance'])}")
-    elif digest.get("core"):
-        blocks.append(escape_md(digest["core"]))
-
-    elements: list[dict[str, Any]] = [
-        {"tag": "div", "text": {"tag": "lark_md", "content": "\n".join(blocks)}}
-    ]
-
-    if digest.get("sections"):
-        outline = "\n".join(f"- {escape_md(s)}" for s in digest["sections"])
-        elements.append({"tag": "hr"})
         elements.append(
-            {"tag": "div", "text": {"tag": "lark_md", "content": f"**文中结构**\n{outline}"}}
+            {"tag": "div", "text": {"tag": "lark_md", "content": "\n".join(blocks)}}
         )
-
-    if digest.get("numbers"):
-        joined = " · ".join(escape_md(n) for n in digest["numbers"])
-        elements.append(
-            {"tag": "div", "text": {"tag": "lark_md", "content": f"**提到的价位**：{joined}"}}
-        )
+        if digest.get("numbers"):
+            joined = " · ".join(escape_md(n) for n in digest["numbers"])
+            elements.append(
+                {"tag": "div", "text": {"tag": "lark_md", "content": f"**提到的价位**：{joined}"}}
+            )
+    else:
+        if digest.get("core"):
+            elements.append(
+                {
+                    "tag": "div",
+                    "text": {"tag": "lark_md", "content": escape_md(digest["core"])},
+                }
+            )
+        if digest.get("sections"):
+            outline = "\n".join(f"- {escape_md(s)}" for s in digest["sections"])
+            elements.append({"tag": "hr"})
+            elements.append(
+                {"tag": "div", "text": {"tag": "lark_md", "content": f"**文中结构**\n{outline}"}}
+            )
+        if digest.get("numbers"):
+            joined = " · ".join(escape_md(n) for n in digest["numbers"])
+            elements.append(
+                {"tag": "div", "text": {"tag": "lark_md", "content": f"**提到的价位**：{joined}"}}
+            )
 
     elements.append(
         {
@@ -348,7 +461,7 @@ def build_feishu_card(item: dict[str, Any], digest: dict[str, Any]) -> dict[str,
     )
     note = (
         "AI 摘要（DeepSeek）转述作者观点，可能有误，请以原文为准；不构成投资建议。"
-        if ai.get("bullets")
+        if ai.get("view") or ai.get("bullets")
         else "内容为原文摘录（首段 + 小标题 + 价位），未经改写；不构成投资建议。"
     )
     elements.append({"tag": "note", "elements": [{"tag": "lark_md", "content": note}]})
@@ -358,7 +471,9 @@ def build_feishu_card(item: dict[str, Any], digest: dict[str, Any]) -> dict[str,
         "card": {
             "config": {"wide_screen_mode": True},
             "header": {
-                "template": "blue",
+                "template": {"看多": "green", "看空": "orange", "中性": "grey"}.get(
+                    str(ai.get("stance") or ""), "blue"
+                ),
                 "title": {"tag": "plain_text", "content": _truncate(str(item["title"]), 60)},
             },
             "elements": elements,
@@ -492,7 +607,8 @@ def run(
     cached = {str(it.get("url") or ""): it.get("ai") for it in (previous or {}).get("items", [])}
     for item in items:
         summary = cached.get(item["url"])
-        if summary:
+        # 摘要结构升级过（v2 开始带核心观点），旧缓存自动重新生成
+        if summary and summary.get("v") == SUMMARY_VERSION:
             item["ai"] = summary
 
     api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()

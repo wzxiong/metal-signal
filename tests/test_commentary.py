@@ -10,9 +10,11 @@ from scripts.commentary import (
     build_feishu_card,
     digest_article,
     new_items,
+    parse_summary,
     parse_articles,
     post_feishu,
     run,
+    summarize_article,
 )
 
 
@@ -150,6 +152,90 @@ class DigestTest(unittest.TestCase):
     def test_missing_body_raises(self) -> None:
         with self.assertRaises(CommentaryError):
             digest_article("<html></html>")
+
+
+class SummaryParseTest(unittest.TestCase):
+    def test_json_summary_has_view_points_levels(self) -> None:
+        raw = json.dumps(
+            {
+                "view": "短期或有一小段反弹，中期仍看空",
+                "points": ["美元接近长期下降阻力线", "黄金没有跟随美元创新低"],
+                "levels": ["美元指数 106.4", "黄金支撑 3641.94"],
+                "stance": "看空",
+            },
+            ensure_ascii=False,
+        )
+        parsed = parse_summary(raw)
+        self.assertEqual(parsed["view"], "短期或有一小段反弹，中期仍看空")
+        self.assertEqual(parsed["points"], ["美元接近长期下降阻力线", "黄金没有跟随美元创新低"])
+        self.assertEqual(parsed["levels"], ["美元指数 106.4", "黄金支撑 3641.94"])
+        self.assertEqual(parsed["stance"], "看空")
+        self.assertEqual(parsed["v"], 2)
+
+    def test_json_in_code_fence(self) -> None:
+        raw = '```json\n{"view": "x", "points": ["a"], "stance": "中性"}\n```'
+        self.assertEqual(parse_summary(raw)["view"], "x")
+
+    def test_legacy_bullet_format_still_works(self) -> None:
+        raw = "- 要点一\n- 要点二\n倾向：看空"
+        parsed = parse_summary(raw)
+        self.assertEqual(parsed["points"], ["要点一", "要点二"])
+        self.assertEqual(parsed["stance"], "看空")
+        self.assertEqual(parsed["view"], "")
+
+    def test_garbage_returns_none(self) -> None:
+        self.assertIsNone(parse_summary("完全不是摘要"))
+
+    def test_card_leads_with_view_not_bullets(self) -> None:
+        item = {
+            "title": "Gold shows strength as the dollar hits a 21-month high",
+            "date": "2026-12-14",
+            "tags": ["黄金"],
+            "url": "https://kitco.com/x",
+            "ai": {
+                "v": 2,
+                "view": "短期或有一小段反弹，中期仍看空",
+                "points": ["美元接近长期下降阻力线"],
+                "levels": ["美元指数 106.4"],
+                "stance": "看空",
+            },
+        }
+        card = build_feishu_card(item, {"core": "", "sections": [], "numbers": []})
+        text = json.dumps(card, ensure_ascii=False)
+        self.assertIn("核心观点", text)
+        self.assertIn("短期或有一小段反弹，中期仍看空", text)
+        self.assertIn("美元指数 106.4", text)
+        self.assertEqual(card["card"]["header"]["template"], "orange")
+
+    def test_prompt_renders_json_example_and_returns_parsed(self) -> None:
+        captured = {}
+
+        def caller(payload):
+            captured.update(payload)
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "view": "短期反弹、中期看空",
+                                    "points": ["a"],
+                                    "levels": [],
+                                    "stance": "看空",
+                                },
+                                ensure_ascii=False,
+                            )
+                        }
+                    }
+                ]
+            }
+
+        summary = summarize_article("T", "B", "key", caller=caller)
+        self.assertEqual(summary["view"], "短期反弹、中期看空")
+        prompt = captured["messages"][0]["content"]
+        self.assertIn('"view"', prompt)
+        self.assertIn("标题：T", prompt)
+        self.assertEqual(captured["response_format"], {"type": "json_object"})
 
 
 class NewItemsTest(unittest.TestCase):

@@ -272,12 +272,26 @@ def render_commentary(data: dict[str, Any] | None) -> str:
             f'<span class="cm-tag">{escape(str(tag))}</span>' for tag in item.get("tags") or []
         )
         ai = item.get("ai") or {}
-        bullets = ai.get("bullets") or []
-        if bullets:
-            body = "".join(f"<li>{escape(str(b))}</li>" for b in bullets)
-            if ai.get("stance"):
-                body += f'<li class="cm-stance">倾向：{escape(str(ai["stance"]))}</li>'
-            detail = f'<ul class="cm-points">{body}</ul>'
+        view = ai.get("view") or ""
+        points = ai.get("points") or ai.get("bullets") or []
+        if view or points:
+            parts = []
+            if view:
+                parts.append(f'<p class="cm-view">{escape(str(view))}</p>')
+            if points:
+                body = "".join(f"<li>{escape(str(b))}</li>" for b in points)
+                if ai.get("stance"):
+                    body += f'<li class="cm-stance">倾向：{escape(str(ai["stance"]))}</li>'
+                parts.append(f'<ul class="cm-points">{body}</ul>')
+            elif ai.get("stance"):
+                parts.append(f'<p class="cm-stance">倾向：{escape(str(ai["stance"]))}</p>')
+            if ai.get("levels"):
+                levels = "".join(f"<li>{escape(str(l))}</li>" for l in ai["levels"])
+                parts.append(
+                    f'<div class="cm-levels"><span>关键价位 / 条件</span>'
+                    f"<ul>{levels}</ul></div>"
+                )
+            detail = "".join(parts)
         else:
             teaser = item.get("teaser") or ""
             detail = f'<p class="cm-teaser">{escape(teaser)}</p>' if teaser else ""
@@ -1096,6 +1110,12 @@ a:hover{color:#c7dcf8}
 .cm-points li{position:relative; padding-left:14px; font-size:12.5px; color:#cbd5e1; line-height:1.7}
 .cm-points li::before{content:"·"; position:absolute; left:2px; color:var(--dim)}
 .cm-points li.cm-stance{color:#fbbf24; font-weight:600}
+.cm-view{margin:6px 0 2px; font-size:14px; font-weight:650; color:var(--text); line-height:1.65}
+.cm-levels{margin:8px 0 0; font-size:12px; color:var(--muted); line-height:1.7}
+.cm-levels span{color:var(--dim)}
+.cm-levels ul{list-style:none; margin:2px 0 0; padding:0}
+.cm-levels li{position:relative; padding-left:12px}
+.cm-levels li::before{content:"–"; position:absolute; left:0; color:var(--dim)}
 .cm-note{margin:14px 0 0; padding-top:12px; border-top:1px dashed rgba(255,255,255,.08); font-size:11.5px; color:var(--dim); line-height:1.7}
 .cm-note strong{color:var(--muted)}
 .panel-link{font-size:12px; color:var(--dim); border-bottom:none}

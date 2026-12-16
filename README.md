@@ -235,8 +235,9 @@ date,timestamp,gold,silver,copper,aluminum,dxy,gsr,copper_gold_ratio,aluminum_co
 
 - 列表来自作者页的 Next.js `__NEXT_DATA__`（`nodeListByAuthor`），取最近 6 篇
 - 每篇文章的正文也在 `nodeByUrlAlias.bodyWithEmbeddedMedia.value` 里
-- 有 `DEEPSEEK_API_KEY` 时，用 DeepSeek 生成**中文要点**（3 条 + 倾向：看多/看空/中性），
-  提示词强制"只转述作者观点，不加评价"，每条要点都以"作者认为/作者判断"开头
+- 有 `DEEPSEEK_API_KEY` 时，用 DeepSeek 生成**结构化中文摘要**：
+  一句话核心观点（方向和节奏）、2-3 条依据、关键价位/条件、倾向（看多/看空/中性）。
+  提示词强制"只转述作者观点，不加评价"，并优先写清"短期 vs 中期"的节奏
 - 没有 key 或调用失败时，退回**摘录式**：原文首段 + 文中 `**小标题**` 提纲 + 提到的关键价位
 - 摘要会缓存进 `data/commentary.json`，同一篇文章不会重复调用模型（每次最多 6 次调用）
 - 抓取失败时保留上一次的结果，不影响页面构建
@@ -247,8 +248,12 @@ date,timestamp,gold,silver,copper,aluminum,dxy,gsr,copper_gold_ratio,aluminum_co
 
 ```
 标题
-2026-12-10 · 黄金 / 历史类比
-首段摘录…
+2026-12-14 · 黄金
+核心观点：短期或有一小段反弹，中期仍看空
+倾向：看空
+────────
+作者依据：- … - …
+关键价位 / 条件：- …
 ────────
 文中结构：- 小标题1 - 小标题2 …
 提到的价位：$3,800 · $4.0–4.25 percent

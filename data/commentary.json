@@ -1,8 +1,34 @@
 {
   "source": "https://www.kitco.com/author/przemyslaw-radomski",
   "author": "Przemyslaw Radomski",
-  "fetched_at": "2026-12-18 09:30",
+  "fetched_at": "2026-12-19 09:21",
   "items": [
+    {
+      "title": "The dollar's weekly RSI topped 77. Here's what followed",
+      "url": "https://www.kitco.com/opinion/2026-12-18/dollars-weekly-rsi-topped-77-heres-what-followed",
+      "date": "2026-12-18",
+      "teaser": "On Wednesday, I wrote that the dollar's next short-term move would be down. On Thursday, the USD Index fell, a…",
+      "tags": [
+        "美元"
+      ],
+      "ai": {
+        "v": 2,
+        "view": "美元短期将下跌，贵金属随之走高；但历史显示美元顶部未必已现，可能先小幅上冲再回落。",
+        "points": [
+          "美元指数触及长期下降阻力线后反转，周线或形成看跌射击之星。",
+          "美元指数周线RSI超77，历史上六次均随后快速下跌至少2%。",
+          "美元下跌期间黄金六次中有五次上涨，周四金价大涨2.6%符合这一规律。"
+        ],
+        "levels": [
+          "美元指数现金指数约106.4为阻力，周三收于其上但周四回落，突破失效构成卖出信号。",
+          "若周三约106.6为高点，美元指数下跌2%将指向约104.5。",
+          "本周美元指数需收于约105.9上方，周线RSI才能维持在77以上。",
+          "2月黄金期货周四结算价3734.60美元，周五回落至约3693美元。"
+        ],
+        "stance": "看多",
+        "model": "deepseek-chat"
+      }
+    },
     {
       "title": "Gold shows strength as the dollar hits a 21-month high",
       "url": "https://www.kitco.com/opinion/2026-12-14/gold-shows-strength-dollar-hits-21-month-high",
@@ -135,34 +161,6 @@
           "WTI原油11月25日前后或出现三角形顶点反转，若继续下跌更可能形成短期底部。"
         ],
         "stance": "看空",
-        "model": "deepseek-chat"
-      }
-    },
-    {
-      "title": "Silver is paying for a rate rise that has not happened yet",
-      "url": "https://www.kitco.com/opinion/2026-11-17/silver-paying-rate-rise-has-not-happened-yet",
-      "date": "2026-11-17",
-      "teaser": "Silver lost about 11% in a week while gold lost about 6%, and the main cause is the rising cost of money, not…",
-      "tags": [
-        "黄金",
-        "白银",
-        "利率/美联储"
-      ],
-      "ai": {
-        "v": 2,
-        "view": "作者认为白银短期因12月加息预期承压、表现弱于黄金，但供需短缺的中期基本面未变。",
-        "points": [
-          "通胀数据强化12月加息预期，实际收益率与美元走强，压制无息白银。",
-          "白银一周跌约11%远超黄金约6%，金银比从78.1扩至82.2。",
-          "Metals Focus与白银协会仍预测连续第六年供应短缺，供需面未变。"
-        ],
-        "levels": [
-          "11月17日早盘白银约47.24美元/盎司。",
-          "金银比约81.6，即1盎司黄金约换81.6盎司白银。",
-          "白银较2025年收盘下跌约34%。",
-          "10年期实际收益率一周内从2.66%升至2.91%。"
-        ],
-        "stance": "中性",
         "model": "deepseek-chat"
       }
     }

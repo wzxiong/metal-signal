@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "timestamp": "2026-12-25T02:36:39+00:00",
-  "timestamp_beijing": "2026-12-25 10:36",
+  "timestamp": "2026-12-26T02:21:59+00:00",
+  "timestamp_beijing": "2026-12-26 10:21",
   "as_of": "2026-12-24",
   "stale": false,
   "stale_reason": null,
@@ -15,16 +15,16 @@
   ],
   "prices": {
     "gold": 3646.7,
-    "silver": 42.753,
-    "copper": 5.5135,
-    "aluminum": 1.199525,
-    "dxy": 106.064
+    "silver": 42.424,
+    "copper": 5.455,
+    "aluminum": 1.240802,
+    "dxy": 106.06
   },
   "ratios": {
-    "gsr": 85.3,
-    "silver_gold_ratio": 0.01172,
-    "copper_gold_ratio": 0.00151,
-    "aluminum_copper_ratio": 0.2176
+    "gsr": 85.96,
+    "silver_gold_ratio": 0.01163,
+    "copper_gold_ratio": 0.0015,
+    "aluminum_copper_ratio": 0.2275
   },
   "signals": {
     "quadrant": "C",
@@ -89,7 +89,7 @@
           "key": "lagging",
           "label": "相关资产不跟",
           "hit": false,
-          "detail": "白银近 20 日 +4.9%，相对黄金 +2.5%"
+          "detail": "白银近 20 日 +4.1%，相对黄金 +1.7%"
         },
         {
           "key": "headwind",
@@ -107,15 +107,15 @@
           "key": "late_stage",
           "label": "末端补涨",
           "hit": false,
-          "detail": "铝铜比近 20 日 -10.5%，处于 3% 分位"
+          "detail": "铝铜比近 20 日 -6.4%，处于 8% 分位"
         }
       ]
     },
     "regime_days": 5,
     "details": [
-      "金银比 85.30 高于阈值 66.85（近 250 个交易日中位，金强银弱，避险情绪偏浓），处于近 250 个交易日 95% 分位",
-      "铜金比 0.0015 高于阈值 0.0014（近 250 个交易日中位，铜强金弱，增长预期偏强），处于近 250 个交易日 71% 分位",
-      "铝铜比 0.2176 低于阈值 0.2382（近 250 个交易日中位，需求端定价为主），处于近 250 个交易日 3% 分位"
+      "金银比 85.96 高于阈值 66.85（近 250 个交易日中位，金强银弱，避险情绪偏浓），处于近 250 个交易日 96% 分位",
+      "铜金比 0.0015 高于阈值 0.0014（近 250 个交易日中位，铜强金弱，增长预期偏强），处于近 250 个交易日 68% 分位",
+      "铝铜比 0.2275 低于阈值 0.2382（近 250 个交易日中位，需求端定价为主），处于近 250 个交易日 8% 分位"
     ],
     "actions": [
       "策略风格：均衡配置，不单一押注",
@@ -124,19 +124,19 @@
     ],
     "context": {
       "gsr": {
-        "percentile": 94.8,
+        "percentile": 96.0,
         "window": 250,
         "min": 44.16,
         "max": 88.42
       },
       "copper_gold_ratio": {
-        "percentile": 70.8,
+        "percentile": 68.4,
         "window": 250,
         "min": 0.0011,
         "max": 0.0017
       },
       "aluminum_copper_ratio": {
-        "percentile": 3.2,
+        "percentile": 8.4,
         "window": 250,
         "min": 0.2117,
         "max": 0.3018
@@ -144,16 +144,16 @@
     },
     "trend": {
       "gsr": {
-        "d5": -2.99,
-        "d20": -2.39
+        "d5": -2.24,
+        "d20": -1.64
       },
       "copper_gold_ratio": {
-        "d5": 4.86,
-        "d20": 0.0
+        "d5": 4.17,
+        "d20": -0.66
       },
       "aluminum_copper_ratio": {
-        "d5": -13.58,
-        "d20": -10.45
+        "d5": -9.65,
+        "d20": -6.38
       }
     }
   },
@@ -163,32 +163,32 @@
       "pct": 0.78
     },
     "silver": {
-      "value": 1.292,
-      "pct": 3.12
+      "value": 0.963,
+      "pct": 2.32
     },
     "copper": {
-      "value": 0.1025,
-      "pct": 1.89
+      "value": 0.044,
+      "pct": 0.81
     },
     "aluminum": {
-      "value": -0.050685,
-      "pct": -4.05
+      "value": -0.009408,
+      "pct": -0.75
     },
     "dxy": {
-      "value": -0.306,
+      "value": -0.31,
       "pct": -0.29
     },
     "gsr": {
-      "value": -1.98,
-      "pct": -2.27
+      "value": -1.32,
+      "pct": -1.51
     },
     "copper_gold_ratio": {
-      "value": 1e-05,
-      "pct": 0.67
+      "value": 0.0,
+      "pct": 0.0
     },
     "aluminum_copper_ratio": {
-      "value": -0.0135,
-      "pct": -5.84
+      "value": -0.0036,
+      "pct": -1.56
     }
   },
   "events": [],
@@ -212,16 +212,16 @@
     }
   },
   "history": {
-    "days": 523,
-    "from": "2024-11-25",
+    "days": 522,
+    "from": "2024-11-26",
     "to": "2026-12-24"
   },
   "gold": 3646.7,
-  "silver": 42.753,
-  "copper": 5.5135,
-  "aluminum": 1.199525,
-  "dxy": 106.064,
-  "gsr": 85.3,
-  "copper_gold_ratio": 0.00151,
-  "aluminum_copper_ratio": 0.2176
+  "silver": 42.424,
+  "copper": 5.455,
+  "aluminum": 1.240802,
+  "dxy": 106.06,
+  "gsr": 85.96,
+  "copper_gold_ratio": 0.0015,
+  "aluminum_copper_ratio": 0.2275
 }

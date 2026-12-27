@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "timestamp": "2026-12-26T02:21:59+00:00",
-  "timestamp_beijing": "2026-12-26 10:21",
+  "timestamp": "2026-12-27T01:32:10+00:00",
+  "timestamp_beijing": "2026-12-27 09:32",
   "as_of": "2026-12-24",
   "stale": false,
   "stale_reason": null,
@@ -212,8 +212,8 @@
     }
   },
   "history": {
-    "days": 522,
-    "from": "2024-11-26",
+    "days": 521,
+    "from": "2024-11-27",
     "to": "2026-12-24"
   },
   "gold": 3646.7,

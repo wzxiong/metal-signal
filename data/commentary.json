@@ -1,8 +1,34 @@
 {
   "source": "https://www.kitco.com/author/przemyslaw-radomski",
   "author": "Przemyslaw Radomski",
-  "fetched_at": "2026-12-28 10:11",
+  "fetched_at": "2026-12-29 12:14",
   "items": [
+    {
+      "title": "Two reversal points meet at the turn of the year",
+      "url": "https://www.kitco.com/opinion/2026-12-28/two-reversal-points-meet-turn-year",
+      "date": "2026-12-28",
+      "teaser": "The USD Index and silver have their triangle-vertex-based reversal points at about the same time. Quite a lot…",
+      "tags": [
+        "白银",
+        "美元"
+      ],
+      "ai": {
+        "v": 2,
+        "view": "美元指数与白银的三角形顶点反转点同在年末，预计美元先小幅冲高后回落、白银短期见底，主要走势或在1月上半月展开。",
+        "points": [
+          "美元指数自9月上涨，顶点反转指向顶部，且正测试约106.4的长期下降阻力线。",
+          "白银自1月下跌，顶点反转指向至少短期底部，与美元见顶相互配合。",
+          "美元两周盘整未现回调，作者认为回调只是推迟而非取消；日元走弱也可能推动美元回落。"
+        ],
+        "levels": [
+          "美元现金指数长期下降阻力线约106.4，当日高点106.44，与12月16日止涨位置相同。",
+          "美元指数本周可能略高于前高，但不影响作者判断。",
+          "标普500期货触及约7,495至7,500的61.8%斐波那契回撤位后回落，作者认为顶部可能已现。"
+        ],
+        "stance": "看多",
+        "model": "deepseek-chat"
+      }
+    },
     {
       "title": "The dollar's weekly RSI topped 77. Here's what followed",
       "url": "https://www.kitco.com/opinion/2026-12-18/dollars-weekly-rsi-topped-77-heres-what-followed",
@@ -133,34 +159,6 @@
           "印度11月贸易数据约12月15日公布，用于判断10月是补买还是持续回升。"
         ],
         "stance": "中性",
-        "model": "deepseek-chat"
-      }
-    },
-    {
-      "title": "Silver and copper lead gold lower as the dollar rises",
-      "url": "https://www.kitco.com/opinion/2026-11-18/silver-and-copper-lead-gold-lower-dollar-rises",
-      "date": "2026-11-18",
-      "teaser": "Two weeks ago, I wrote that silver was likely to move toward $42-$44. Today, it’s less than $2 above that rang…",
-      "tags": [
-        "黄金",
-        "白银",
-        "铜"
-      ],
-      "ai": {
-        "v": 2,
-        "view": "作者看空黄金中期，认为美元走强与加息预期压制贵金属，白银跌势快于黄金，尚未见底。",
-        "points": [
-          "美元指数创2026年新高，作者预计将升破105，利空贵金属。",
-          "美联储加息预期升温，实际利率与美元走强压制无息资产白银。",
-          "铜价大跌显示工业需求走弱，白银工业端同步承压。"
-        ],
-        "levels": [
-          "美元指数下一目标在105上方。",
-          "白银此前目标区间为42-44美元，现价约45.50美元。",
-          "铜价已较10月14日高点下跌约16%，可能继续下滑但或出现类似4月的反弹。",
-          "WTI原油11月25日前后或出现三角形顶点反转，若继续下跌更可能形成短期底部。"
-        ],
-        "stance": "看空",
         "model": "deepseek-chat"
       }
     }
